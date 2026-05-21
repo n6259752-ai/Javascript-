@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer & Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        /* Timer Styles */
+        .time-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #222;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-start { background-color: #28a745; color: white; }
+        .btn-stop { background-color: #dc3545; color: white; }
+        .btn-reset { background-color: #ffc107; color: black; }
+        button:hover { opacity: 0.9; }
+
+        /* Calculator Styles */
+        .calc-screen {
+            width: 100%;
+            height: 50px;
+            background: #222;
+            color: #fff;
+            text-align: right;
+            padding: 10px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .btn-calc {
+            background-color: #e9ecef;
+            color: #333;
+            padding: 15px;
+            font-size: 1.2rem;
+        }
+        .btn-op { background-color: #fd7e14; color: white; }
+        .btn-equal { background-color: #007bff; color: white; grid-column: span 2; }
+        .btn-clear { background-color: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Timer Section -->
+    <div class="container">
+        <h2>⏱️ Timer</h2>
+        <div class="time-display" id="timer-display">00:00:00</div>
+        <div class="btn-group">
+            <button class="btn-start" onclick="startTimer()">Start</button>
+            <button class="btn-stop" onclick="stopTimer()">Stop</button>
+            <button class="btn-reset" onclick="resetTimer()">Reset</button>
+        </div>
+    </div>
+
+    <!-- 2. Calculator Section -->
+    <div class="container">
+        <h2>🔢 Calculator</h2>
+        <input type="text" class="calc-screen" id="screen" readonly placeholder="0">
+        <div class="calc-grid">
+            <button class="btn-calc btn-clear" onclick="clearScreen()">C</button>
+            <button class="btn-calc btn-op" onclick="appendValue('/')">/</button>
+            <button class="btn-calc btn-op" onclick="appendValue('*')">*</button>
+            <button class="btn-calc btn-op" onclick="appendValue('-')">-</button>
+            
+            <button class="btn-calc" onclick="appendValue('7')">7</button>
+            <button class="btn-calc" onclick="appendValue('8')">8</button>
+            <button class="btn-calc" onclick="appendValue('9')">9</button>
+            <button class="btn-calc btn-op" onclick="appendValue('+')">+</button>
+            
+            <button class="btn-calc" onclick="appendValue('4')">4</button>
+            <button class="btn-calc" onclick="appendValue('5')">5</button>
+            <button class="btn-calc" onclick="appendValue('6')">6</button>
+            <button class="btn-calc" onclick="appendValue('.')">.</button>
+            
+            <button class="btn-calc" onclick="appendValue('1')">1</button>
+            <button class="btn-calc" onclick="appendValue('2')">2</button>
+            <button class="btn-calc" onclick="appendValue('3')">3</button>
+            <button class="btn-calc" onclick="appendValue('0')">0</button>
+            
+            <button class="btn-calc btn-equal" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Timer Logic ---
+        let timerInterval;
+        let totalSeconds = 0;
+
+        function startTimer() {
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    totalSeconds++;
+                    updateTimerDisplay();
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function resetTimer() {
+            stopTimer();
+            totalSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            let hrs = Math.floor(totalSeconds / 3600);
+            let mins = Math.floor((totalSeconds % 3600) / 60);
+            let secs = totalSeconds % 60;
+
+            let displayHrs = hrs < 10 ? '0' + hrs : hrs;
+            let displayMins = mins < 10 ? '0' + mins : mins;
+            let displaySecs = secs < 10 ? '0' + secs : secs;
+
+            document.getElementById('timer-display').innerText = `${displayHrs}:${displayMins}:${displaySecs}`;
+        }
+
+
+        // --- Calculator Logic ---
+        const screen = document.getElementById('screen');
+
+        function appendValue(val) {
+            screen.value += val;
+        }
+
+        function clearScreen() {
+            screen.value = '';
+        }
+
+        function calculateResult() {
+            try {
+                if (screen.value !== '') {
+                    screen.value = eval(screen.value);
+                }
+            } catch (error) {
+                screen.value = 'Error';
+            }
+        }
+    </script>
+</body>
+</html>
